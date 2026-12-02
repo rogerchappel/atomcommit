@@ -14,7 +14,9 @@ cd atomcommit
 npm install
 ```
 
-After publication, install the CLI with npm:
+The npm package is not published yet, so the global install command below is for a future release. Until then, use the checkout-based installation above and run the CLI with `node src/index.js`.
+
+After publication, install the CLI globally with npm:
 
 ```sh
 npm install -g atomcommit
