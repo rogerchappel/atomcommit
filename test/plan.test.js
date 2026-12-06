@@ -89,6 +89,13 @@ test('parses NUL-delimited name-status and numstat without splitting paths', () 
 });
 
 
+test('rejects malformed numstat counts before they can enter a plan', () => {
+  for (const record of ['NaN\t1\tbad.js', '-1\t0\tbad.js', '1.5\t0\tbad.js', '9007199254740992\t0\tbad.js']) {
+    assert.throws(() => parseNumstat(record), TypeError);
+  }
+  assert.throws(() => parseNumstat('1\tnope\tbad.js'), TypeError);
+});
+
 test('parses git stat summaries for plan metadata', () => {
   const stat = parseDiffStat(` src/index.js | 2 +-
  test/plan.test.js | 4 ++++
