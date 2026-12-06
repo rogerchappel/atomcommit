@@ -103,8 +103,15 @@ function nameStatusChange(rawStatus, path, previousPath, source) {
 }
 
 function numstatEntry(addedText, deletedText) {
-  const added = addedText === '-' ? null : Number(addedText);
-  const deleted = deletedText === '-' ? null : Number(deletedText);
+  const parseCount = (text) => {
+    if (text === '-') return null;
+    if (!/^\d+$/.test(text)) throw new TypeError(`Invalid numstat line count: ${JSON.stringify(text)}`);
+    const count = Number(text);
+    if (!Number.isSafeInteger(count)) throw new TypeError(`Invalid numstat line count: ${JSON.stringify(text)}`);
+    return count;
+  };
+  const added = parseCount(addedText);
+  const deleted = parseCount(deletedText);
   return { added, deleted, binary: added === null || deleted === null };
 }
 
