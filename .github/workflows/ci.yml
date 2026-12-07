@@ -62,7 +62,7 @@ jobs:
         run: npm ci
 
       - name: Run repository validation
-        run: bash scripts/validate.sh
+        run: npm run validate
 
       - name: Run test suite
         run: npm test
