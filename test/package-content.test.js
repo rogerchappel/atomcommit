@@ -54,3 +54,22 @@ test('package content checker rejects internal traversal after normalization', (
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /must stay inside the package/);
 });
+
+test('npm archive includes intended fixtures and documentation but excludes repository-only content', () => {
+  const result = spawnSync('npm', ['pack', '--dry-run', '--json'], { cwd: repo, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  const archiveFiles = new Set(JSON.parse(result.stdout)[0].files.map(({ path }) => path));
+
+  for (const path of [
+    'README.md', 'LICENSE', 'SECURITY.md', 'CONTRIBUTING.md', 'CHANGELOG.md',
+    'CODE_OF_CONDUCT.md', 'fixtures/README.md', 'fixtures/setup-mixed-changes.sh',
+  ]) {
+    assert.ok(archiveFiles.has(path), `expected published package to include ${path}`);
+  }
+
+  for (const path of [
+    'AGENTS.md', 'test/package-content.test.js', 'scripts/check-package-content.js', 'package-lock.json',
+  ]) {
+    assert.ok(!archiveFiles.has(path), `expected published package to exclude ${path}`);
+  }
+});
