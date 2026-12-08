@@ -63,6 +63,18 @@ test('parses tab-delimited rename and copy metadata', () => {
   ]);
 });
 
+test('maps NUL-delimited rename numstat counts to the destination path in plans', () => {
+  const changes = parseNameStatus(`R087\0docs/old.md\0docs/new.md\0`);
+  const stats = parseNumstat(`4\t2\t\0docs/old.md\0docs/new.md\0`);
+  const plan = buildPlan(changes, stats);
+
+  assert.deepEqual([...stats], [['docs/new.md', { added: 4, deleted: 2, binary: false }]]);
+  assert.deepEqual(plan.commits[0].files.map(({ path, previousPath, stats: counts }) => ({ path, previousPath, stats: counts })), [
+    { path: 'docs/new.md', previousPath: 'docs/old.md', stats: { added: 4, deleted: 2, binary: false } },
+  ]);
+  assert.ok(renderMarkdown(plan).includes('renamed: `"docs/new.md"` (from `"docs/old.md"`) (+4/-2, unstaged)'));
+});
+
 test('parses NUL-delimited name-status and numstat without splitting paths', () => {
   const tabPath = 'src/tab\tname.js';
   const newlinePath = 'docs/new\nname.md';
