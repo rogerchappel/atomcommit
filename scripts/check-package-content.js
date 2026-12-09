@@ -25,6 +25,7 @@ function addEntry(value, label) {
   required.add(path);
 }
 
+if (pkg.main !== undefined) addEntry(pkg.main, 'main');
 for (const [name, target] of Object.entries(pkg.bin ?? {})) addEntry(target, `bin.${name}`);
 function collectExports(value, label = 'exports') {
   if (typeof value === 'string') addEntry(value, label);

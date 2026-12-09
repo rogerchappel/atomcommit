@@ -21,10 +21,24 @@ function runChecker(t, pkg) {
   return result;
 }
 
-test('package content checker accepts declared bin and exports in the npm archive', (t) => {
+test('package content checker accepts declared main, bin, and exports in the npm archive', (t) => {
   const result = runChecker(t, packageJson);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Verified 1 declared package entry point/);
+});
+
+test('package content checker rejects a main target missing from the npm archive', (t) => {
+  const pkg = { ...packageJson, main: './src/missing.js', bin: {}, exports: {} };
+  const result = runChecker(t, pkg);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /npm pack is missing declared package entries: src\/missing\.js/);
+});
+
+test('package content checker rejects a main target excluded from the package', (t) => {
+  const pkg = { ...packageJson, main: './missing-main.js', bin: {}, exports: {} };
+  const result = runChecker(t, pkg);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /npm pack is missing declared package entries: missing-main\.js/);
 });
 
 test('package content checker rejects a declared bin target that does not exist', (t) => {
