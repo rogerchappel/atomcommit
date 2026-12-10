@@ -12,7 +12,11 @@ try {
   rmSync(packDir, { recursive: true, force: true });
 }
 const contents = new Set(packed.files.map(({ path }) => normalize(path)));
-const required = new Set();
+const required = new Set([
+  'fixtures/README.md',
+  'fixtures/setup-mixed-changes.sh',
+  'docs/README.md',
+]);
 
 function addEntry(value, label) {
   if (typeof value !== 'string' || value.length === 0) {
@@ -40,5 +44,5 @@ if (missing.length) {
   console.error(`npm pack is missing declared package entries: ${missing.join(', ')}`);
   process.exitCode = 1;
 } else {
-  console.log(`Verified ${required.size} declared package entry point(s) in npm pack output.`);
+  console.log(`Verified ${required.size} required package path(s), including declared entry points, in npm pack output.`);
 }
