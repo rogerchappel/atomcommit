@@ -75,6 +75,20 @@ test('maps NUL-delimited rename numstat counts to the destination path in plans'
   assert.ok(renderMarkdown(plan).includes('renamed: `"docs/new.md"` (from `"docs/old.md"`) (+4/-2, unstaged)'));
 });
 
+test('rejects truncated or malformed NUL-delimited name-status records', () => {
+  for (const output of [
+    'R100\0old.js\0',
+    'C100\0source.js\0',
+    'M\0',
+    'invalid\0file.js\0',
+  ]) {
+    assert.throws(() => parseNameStatus(output), {
+      name: 'TypeError',
+      message: /Invalid NUL-delimited name-status record/,
+    });
+  }
+});
+
 test('parses NUL-delimited name-status and numstat without splitting paths', () => {
   const tabPath = 'src/tab\tname.js';
   const newlinePath = 'docs/new\nname.md';

@@ -33,8 +33,19 @@ export function parseNameStatus(output, source = 'unstaged') {
     for (let index = 0; index < fields.length && fields[index];) {
       const rawStatus = fields[index++];
       const status = rawStatus[0];
-      const previousPath = status === 'R' || status === 'C' ? fields[index++] : null;
+      const needsPreviousPath = status === 'R' || status === 'C';
+      if (needsPreviousPath && index + 2 >= fields.length) {
+        throw new TypeError(`Invalid NUL-delimited name-status record: ${JSON.stringify(rawStatus)}`);
+      }
+      if (!needsPreviousPath && index >= fields.length) {
+        throw new TypeError(`Invalid NUL-delimited name-status record: ${JSON.stringify(rawStatus)}`);
+      }
+      const previousPath = needsPreviousPath ? fields[index++] : null;
       const path = fields[index++];
+      const validStatus = /^[ACDMRTUXB](?:\d{1,3})?$/.test(rawStatus);
+      if (!validStatus || (needsPreviousPath && (!previousPath || !path)) || (!needsPreviousPath && !path)) {
+        throw new TypeError(`Invalid NUL-delimited name-status record: ${JSON.stringify(rawStatus)}`);
+      }
       changes.push(nameStatusChange(rawStatus, path, previousPath, source));
     }
 
