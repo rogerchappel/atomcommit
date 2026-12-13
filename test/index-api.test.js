@@ -11,6 +11,20 @@ test('exported parsers handle empty input', () => {
   assert.equal(parseNumstat('').size, 0);
 });
 
+test('parseNameStatus preserves paths in NUL-delimited rename and copy records', () => {
+  const changes = parseNameStatus(
+    'R100\0old file name.txt\0new file name.txt\0C075\0source file.txt\0copied file.txt\0',
+    'staged',
+  );
+
+  assert.deepEqual(changes.map(({ path, previousPath, status, statusDetail, source }) => ({
+    path, previousPath, status, statusDetail, source,
+  })), [
+    { path: 'new file name.txt', previousPath: 'old file name.txt', status: 'R', statusDetail: 'R100', source: 'staged' },
+    { path: 'copied file.txt', previousPath: 'source file.txt', status: 'C', statusDetail: 'C075', source: 'staged' },
+  ]);
+});
+
 test('buildPlan applies defaults, sorts output, and leaves inputs untouched', () => {
   const changes = [
     { path: 'z.txt', status: 'A', statusDetail: 'A', statusLabel: 'added', source: 'untracked' },
