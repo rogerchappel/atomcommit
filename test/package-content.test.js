@@ -95,6 +95,8 @@ test('npm archive includes intended fixtures and documentation but excludes repo
   for (const path of [
     'README.md', 'LICENSE', 'SECURITY.md', 'CONTRIBUTING.md', 'CHANGELOG.md',
     'CODE_OF_CONDUCT.md', 'fixtures/README.md', 'fixtures/setup-mixed-changes.sh',
+    'ROADMAP.md', 'docs/ORCHESTRATION.md', 'docs/PRD.md', 'docs/README.md',
+    'docs/TASKS.md', 'docs/orchestration.json', 'docs/release-readiness.md',
   ]) {
     assert.ok(archiveFiles.has(path), `expected published package to include ${path}`);
   }
