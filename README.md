@@ -11,10 +11,10 @@ Early V0.1 release candidate. The planner is useful for local git diffs, but it 
 ```sh
 git clone https://github.com/rogerchappel/atomcommit.git
 cd atomcommit
-npm install
+npm ci
 ```
 
-The npm package is not published yet, so the global install command below is for a future release. Until then, use the checkout-based installation above and run the CLI with `node src/index.js`.
+The lockfile-backed `npm ci` installs the project reproducibly from a clean checkout. No third-party runtime or development dependencies are currently required. The npm package is not published yet, so the global install command below is for a future release. Until then, use the checkout-based installation above and run the CLI with `node src/index.js`.
 
 After publication, install the CLI globally with npm:
 
@@ -86,7 +86,11 @@ The fixture covers source edits, docs, tests, workflow changes, a rename, and a 
 
 ## Verification
 
+From a clean checkout, run `npm ci` once to install from the committed lockfile, then use the repository validation script. It resolves the repository root itself, runs each available package check, and skips package-script checks only when no `package.json` exists.
+
 ```sh
+npm ci
+bash scripts/validate.sh
 npm test
 npm run check
 npm run smoke
