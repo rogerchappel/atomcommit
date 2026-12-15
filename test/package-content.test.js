@@ -87,6 +87,31 @@ test('package content checker rejects internal traversal after normalization', (
   assert.match(result.stderr, /must stay inside the package/);
 });
 
+test('packed atomcommit executable reports a deterministic empty plan', (t) => {
+  const packed = spawnSync('npm', ['pack', '--json'], { cwd: repo, encoding: 'utf8' });
+  assert.equal(packed.status, 0, packed.stderr);
+  const { filename } = JSON.parse(packed.stdout)[0];
+  const temp = mkdtempSync(join(tmpdir(), 'atomcommit-packed-cli-'));
+  t.after(() => {
+    rmSync(temp, { recursive: true, force: true });
+    rmSync(join(repo, filename), { force: true });
+  });
+  const archive = join(repo, filename);
+  const extract = spawnSync('tar', ['-xzf', archive, '-C', temp], { encoding: 'utf8' });
+  assert.equal(extract.status, 0, extract.stderr);
+  const fixture = join(temp, 'fixture');
+  mkdirSync(fixture);
+  const init = spawnSync('git', ['init', '-q'], { cwd: fixture, encoding: 'utf8' });
+  assert.equal(init.status, 0, init.stderr);
+  const executable = join(temp, 'package', 'src', 'index.js');
+  const run = spawnSync(process.execPath, [executable], { cwd: fixture, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /# Atomic Commit Plan/);
+  assert.match(run.stdout, /Files changed: 0/);
+  assert.match(run.stdout, /No local diff detected\./);
+  assert.equal(run.stderr, '');
+});
+
 test('npm archive includes intended fixtures and documentation but excludes repository-only content', () => {
   const result = spawnSync('npm', ['pack', '--dry-run', '--json'], { cwd: repo, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
