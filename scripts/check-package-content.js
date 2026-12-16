@@ -16,6 +16,8 @@ const required = new Set([
   'fixtures/README.md',
   'fixtures/setup-mixed-changes.sh',
   'docs/README.md',
+  'examples/mixed-plan.json',
+  'examples/mixed-plan.md',
 ]);
 
 function addEntry(value, label) {

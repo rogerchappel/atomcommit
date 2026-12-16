@@ -22,6 +22,9 @@ function runChecker(t, pkg) {
   writeFileSync(join(temp, 'fixtures/setup-mixed-changes.sh'), '#!/bin/sh\n');
   mkdirSync(join(temp, 'docs'));
   writeFileSync(join(temp, 'docs/README.md'), 'Docs.\n');
+  mkdirSync(join(temp, 'examples'));
+  writeFileSync(join(temp, 'examples/mixed-plan.json'), '{}\n');
+  writeFileSync(join(temp, 'examples/mixed-plan.md'), '# Example\n');
   const result = spawnSync(process.execPath, [join(temp, 'scripts/check-package-content.js')], { cwd: temp, encoding: 'utf8' });
   return result;
 }
@@ -29,7 +32,7 @@ function runChecker(t, pkg) {
 test('package content checker accepts declared main, bin, and exports in the npm archive', (t) => {
   const result = runChecker(t, packageJson);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Verified 4 required package path/);
+  assert.match(result.stdout, /Verified 6 required package path/);
 });
 
 test('package content checker accepts the required fixture and documentation paths', (t) => {
