@@ -24,8 +24,9 @@ function addEntry(value, label) {
   if (typeof value !== 'string' || value.length === 0) {
     throw new Error(`Invalid package ${label} entry: ${JSON.stringify(value)}`);
   }
-  const path = normalize(value.replace(/^\.\//, ''));
-  if (path === '..' || path.startsWith(`..${join('', '/')}`) || path.startsWith('/') || path.split(/[\\/]+/).includes('..')) {
+  const portable = value.replace(/\\/g, '/').replace(/^\.\//, '');
+  const path = normalize(portable);
+  if (portable.startsWith('/') || /^[A-Za-z]:/.test(portable) || path === '..' || path.startsWith('../') || path.split(/[\\/]+/).includes('..')) {
     throw new Error(`Package ${label} entry must stay inside the package: ${value}`);
   }
   required.add(path);
