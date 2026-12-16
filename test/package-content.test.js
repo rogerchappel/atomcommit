@@ -90,6 +90,19 @@ test('package content checker rejects internal traversal after normalization', (
   assert.match(result.stderr, /must stay inside the package/);
 });
 
+test('package content checker rejects Windows-style traversal on every platform', (t) => {
+  const pkg = { ...packageJson, bin: { atomcommit: 'src\\..\\..\\outside.js' }, main: undefined, exports: {} };
+  const result = runChecker(t, pkg);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /must stay inside the package/);
+});
+
+test('package content checker accepts valid nested paths using either separator', (t) => {
+  const pkg = { ...packageJson, main: undefined, bin: {}, exports: { '.': 'src\\index.js' } };
+  const result = runChecker(t, pkg);
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test('packed atomcommit executable reports a deterministic empty plan', (t) => {
   const packed = spawnSync('npm', ['pack', '--json'], { cwd: repo, encoding: 'utf8' });
   assert.equal(packed.status, 0, packed.stderr);
